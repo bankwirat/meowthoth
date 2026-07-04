@@ -35,6 +35,12 @@ fn run() -> meow_core::Result<ExitCode> {
             let p = Project::open(&project)?;
             let s = build::build(&p)?;
             println!("built {} nodes, {} edges", s.nodes, s.edges);
+            if s.dangling > 0 {
+                eprintln!(
+                    "warning: {} edge(s) reference unknown node ids (run `meow check` for details)",
+                    s.dangling
+                );
+            }
             Ok(ExitCode::SUCCESS)
         }
         Commands::Query { project, cypher } => {

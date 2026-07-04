@@ -39,6 +39,9 @@ pub fn graph_cytoscape_json(project: &Project) -> Result<String> {
 
 pub fn graph_html(project: &Project) -> Result<String> {
     let data = graph_cytoscape_json(project)?;
+    // serde_json doesn't escape `</script>`; escape it ourselves so untrusted
+    // node content (titles, ids, etc.) can't break out of the <script> block.
+    let data = data.replace('<', "\\u003c");
     // Cytoscape.js loaded from CDN for v1; vendoring/inlining the UMD bundle for full
     // offline self-containment is a follow-up refinement (spec §8).
     Ok(format!(r#"<!doctype html>

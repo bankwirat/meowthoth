@@ -1,2 +1,3 @@
 /target
-**/.meow/graph.lbug
+**/.meow/
+!**/.meow/config.toml

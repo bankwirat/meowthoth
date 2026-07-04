@@ -41,3 +41,17 @@ fn html_embeds_json_and_cytoscape() {
     assert!(html.contains("cytoscape"));
     assert!(html.contains("FR-1"));
 }
+
+#[test]
+fn graph_html_escapes_script_tag() {
+    let dir = tempfile::tempdir().unwrap();
+    let nodes = dir.path().join("sot/nodes");
+    fs::create_dir_all(&nodes).unwrap();
+    fs::write(nodes.join("FR-1.md"),
+        "---\nid: FR-1\ntype: FR\ntrack: AI\ntitle: x</script>y\nstatus: confirmed\n---\nb\n").unwrap();
+
+    let project = Project::open(dir.path()).unwrap();
+    let html = report::graph_html(&project).unwrap();
+    assert!(!html.contains("x</script>y"));
+    assert!(html.contains("x\\u003c/script>y"));
+}

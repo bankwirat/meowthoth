@@ -2,11 +2,13 @@ use crate::error::{Error, Result};
 use crate::load::load_nodes;
 use crate::project::Project;
 use lbug::{Connection, Database, SystemConfig, Value};
+use std::collections::HashSet;
 use std::fs;
 
 pub struct BuildStats {
     pub nodes: usize,
     pub edges: usize,
+    pub dangling: usize,
 }
 
 fn engine_err<E: std::fmt::Display>(e: E) -> Error {
@@ -64,14 +66,23 @@ pub fn build(project: &Project) -> Result<BuildStats> {
         ]).map_err(engine_err)?;
     }
 
-    // Insert edges after all nodes exist.
+    // Insert edges after all nodes exist. Skip edges whose `to` doesn't
+    // resolve to a known node id (they would be no-ops anyway) and count
+    // them as dangling instead, so the reported edge count is truthful.
+    let ids: HashSet<&str> = nodes.iter().map(|n| n.fm.id.as_str()).collect();
+
     let mut edge_stmt = conn.prepare(
         "MATCH (a:Item {id: $from}), (b:Item {id: $to}) \
          CREATE (a)-[:LINK {rel: $rel, status: $status, confidence: $confidence}]->(b)",
     ).map_err(engine_err)?;
     let mut edge_count = 0usize;
+    let mut dangling_count = 0usize;
     for n in &nodes {
         for e in &n.fm.edges {
+            if !ids.contains(e.to.as_str()) {
+                dangling_count += 1;
+                continue;
+            }
             conn.execute(&mut edge_stmt, vec![
                 ("from", Value::String(n.fm.id.clone())),
                 ("to", Value::String(e.to.clone())),
@@ -83,5 +94,5 @@ pub fn build(project: &Project) -> Result<BuildStats> {
         }
     }
 
-    Ok(BuildStats { nodes: nodes.len(), edges: edge_count })
+    Ok(BuildStats { nodes: nodes.len(), edges: edge_count, dangling: dangling_count })
 }

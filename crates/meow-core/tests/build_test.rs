@@ -20,5 +20,22 @@ fn builds_nodes_and_edges() {
     let stats = build::build(&project).unwrap();
     assert_eq!(stats.nodes, 2);
     assert_eq!(stats.edges, 1);
+    assert_eq!(stats.dangling, 0);
+    assert!(project.graph_path().exists());
+}
+
+#[test]
+fn build_reports_dangling_edges() {
+    let dir = tempfile::tempdir().unwrap();
+    let nodes = dir.path().join("sot/nodes");
+    fs::create_dir_all(&nodes).unwrap();
+    // FR-1 COVERS a BR that doesn't exist in the project.
+    write_node(&nodes, "FR-1", "FR", "edges:\n  - rel: COVERS\n    to: BR-MISSING\n");
+
+    let project = Project::open(dir.path()).unwrap();
+    let stats = build::build(&project).unwrap();
+    assert_eq!(stats.nodes, 1);
+    assert_eq!(stats.edges, 0);
+    assert_eq!(stats.dangling, 1);
     assert!(project.graph_path().exists());
 }

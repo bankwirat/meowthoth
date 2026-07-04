@@ -23,3 +23,12 @@ fn query_returns_matching_rows() {
     assert_eq!(out.rows.len(), 1);
     assert_eq!(out.rows[0], vec!["FR-1".to_string(), "BR-1".to_string()]);
 }
+
+#[test]
+fn query_before_build_errors() {
+    let dir = setup();
+    let project = Project::open(dir.path()).unwrap();
+    // Note: no build::build(&project) call here.
+    let err = query::run(&project, "MATCH (n:Item) RETURN n.id").err().unwrap();
+    assert!(err.to_string().contains("build"), "error was: {err}");
+}

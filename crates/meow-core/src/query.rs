@@ -21,6 +21,9 @@ fn value_to_string(v: &Value) -> String {
 }
 
 pub fn run(project: &Project, cypher: &str) -> Result<QueryOutput> {
+    if !project.graph_path().exists() {
+        return Err(Error::Engine("graph not built — run `meow build` first".to_string()));
+    }
     let db = open_database(project)?;
     let conn = Connection::new(&db).map_err(engine_err)?;
     let result = conn.query(cypher).map_err(engine_err)?;
