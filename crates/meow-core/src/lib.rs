@@ -8,6 +8,7 @@ pub mod check;
 pub mod report;
 pub mod provider;
 pub mod config;
+pub mod embed;
 
 pub use error::{Error, Result};
 pub use project::Project;
