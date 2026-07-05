@@ -1,0 +1,3 @@
+/target
+**/.meow/
+!**/.meow/config.toml
