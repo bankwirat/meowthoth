@@ -52,3 +52,12 @@ fn openai_embedder_live() {
     let v = e.embed(&["hello".into()]).unwrap();
     assert!(v[0].len() >= 256);
 }
+
+use meow_core::provider::build_llm;
+
+#[test]
+fn build_llm_returns_fake_when_configured() {
+    let cfg = meow_core::config::ProviderConfig { provider: "fake".into(), ..Default::default() };
+    let l = build_llm(&cfg).unwrap();
+    assert_eq!(l.complete("s","u").unwrap(), "{}");
+}
