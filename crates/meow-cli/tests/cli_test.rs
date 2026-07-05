@@ -36,3 +36,26 @@ fn check_fails_on_uncovered_fr() {
         .args(["check", "-p"]).arg(dir.path())
         .assert().failure().stderr(predicate::str::contains("FR-2"));
 }
+
+#[test]
+fn embed_similar_and_promote_via_fake_provider() {
+    let dir = tempfile::tempdir().unwrap();
+    let nd = dir.path().join("sot/nodes"); fs::create_dir_all(&nd).unwrap();
+    fs::create_dir_all(dir.path().join(".meow")).unwrap();
+    fs::write(dir.path().join(".meow/config.toml"), "[provider]\nprovider = \"fake\"\n").unwrap();
+    for (id,title) in [("A","refund flow"),("B","refund process")] {
+        fs::write(nd.join(format!("{id}.md")),
+          format!("---\nid: {id}\ntype: FR\ntrack: AI\ntitle: {title}\nstatus: confirmed\n---\nb\n")).unwrap();
+    }
+    // embed
+    Command::cargo_bin("meow").unwrap().args(["embed","-p"]).arg(dir.path())
+        .assert().success().stdout(predicate::str::contains("embedded"));
+    // similar
+    Command::cargo_bin("meow").unwrap().args(["similar","A","-p"]).arg(dir.path())
+        .assert().success().stdout(predicate::str::contains("B"));
+    // promote (seed a suggestion first)
+    fs::write(dir.path().join(".meow/suggestions.json"),
+      r#"{"suggestions":[{"from":"A","rel":"RELATES_TO","to":"B","confidence":0.8,"rationale":"x"}]}"#).unwrap();
+    Command::cargo_bin("meow").unwrap().args(["promote","-p"]).arg(dir.path())
+        .assert().success().stdout(predicate::str::contains("promoted 1"));
+}

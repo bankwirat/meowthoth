@@ -26,6 +26,24 @@ enum Commands {
         #[arg(short, long, default_value = ".")] project: PathBuf,
         #[arg(long)] viz: Option<PathBuf>,
     },
+    /// Compute and cache node embeddings
+    Embed { #[arg(short, long, default_value = ".")] project: PathBuf },
+    /// Find nearest neighbors for a node by embedding similarity
+    Similar {
+        id: String,
+        #[arg(short, long, default_value = ".")] project: PathBuf,
+        #[arg(long, default_value_t = 5)] k: usize,
+    },
+    /// Suggest new edges via LLM and write them to .meow/suggestions.json
+    Suggest {
+        #[arg(short, long, default_value = ".")] project: PathBuf,
+        #[arg(long, default_value_t = 5)] k: usize,
+    },
+    /// Promote suggested edges into the SOT front-matter
+    Promote {
+        ids: Vec<String>,
+        #[arg(short, long, default_value = ".")] project: PathBuf,
+    },
 }
 
 fn run() -> meow_core::Result<ExitCode> {
@@ -82,6 +100,36 @@ fn run() -> meow_core::Result<ExitCode> {
                 }
                 None => print!("{}", report::matrix_markdown(&p)?),
             }
+            Ok(ExitCode::SUCCESS)
+        }
+        Commands::Embed { project } => {
+            let p = Project::open(&project)?;
+            let cfg = meow_core::config::ProviderConfig::load(&p)?;
+            let e = meow_core::provider::build_embedder(&cfg)?;
+            let s = meow_core::embed::embed_nodes(&p, e.as_ref())?;
+            println!("embedded {}, reused {} (total {})", s.embedded, s.reused, s.total);
+            Ok(ExitCode::SUCCESS)
+        }
+        Commands::Similar { id, project, k } => {
+            let p = Project::open(&project)?;
+            for (nid, score) in meow_core::similarity::nearest(&p, &id, k)? {
+                println!("{nid}\t{score:.4}");
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Commands::Suggest { project, k } => {
+            let p = Project::open(&project)?;
+            let cfg = meow_core::config::ProviderConfig::load(&p)?;
+            let e = meow_core::provider::build_embedder(&cfg)?;
+            let l = meow_core::provider::build_llm(&cfg)?;
+            let n = meow_core::suggest::suggest(&p, e.as_ref(), l.as_ref(), k)?;
+            println!("wrote {n} suggestions to .meow/suggestions.json");
+            Ok(ExitCode::SUCCESS)
+        }
+        Commands::Promote { ids, project } => {
+            let p = Project::open(&project)?;
+            let n = meow_core::promote::promote(&p, &ids)?;
+            println!("promoted {n}");
             Ok(ExitCode::SUCCESS)
         }
     }
