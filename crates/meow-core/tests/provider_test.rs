@@ -32,3 +32,23 @@ fn fake_llm_returns_canned() {
     let l = FakeLlm { canned: "hi".into() };
     assert_eq!(l.complete("sys", "user").unwrap(), "hi");
 }
+
+use meow_core::config::ProviderConfig;
+use meow_core::provider::build_embedder;
+
+#[test]
+fn build_embedder_returns_fake_when_configured() {
+    let cfg = ProviderConfig { provider: "fake".into(), ..Default::default() };
+    let e = build_embedder(&cfg).unwrap();
+    let v = e.embed(&["x".into()]).unwrap();
+    assert_eq!(v.len(), 1);
+}
+
+#[test]
+#[ignore] // needs OPENAI_API_KEY; run with: cargo test -- --ignored
+fn openai_embedder_live() {
+    let cfg = ProviderConfig::default(); // provider=openai
+    let e = build_embedder(&cfg).unwrap();
+    let v = e.embed(&["hello".into()]).unwrap();
+    assert!(v[0].len() >= 256);
+}
