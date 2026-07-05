@@ -25,8 +25,16 @@ pub fn promote(project: &Project, from_ids: &[String]) -> Result<usize> {
     let mut by_from: HashMap<String, Vec<_>> = HashMap::new();
     for s in promote_now { by_from.entry(s.from.clone()).or_default().push(s); }
 
+    // Resolve node ids to their actual on-disk path (file name need not equal id).
+    let nodes = crate::load::load_nodes(project)?;
+    let path_by_id: HashMap<String, std::path::PathBuf> =
+        nodes.into_iter().map(|n| (n.fm.id.clone(), n.path)).collect();
+
     for (from_id, sugs) in by_from {
-        let path = project.nodes_dir().join(format!("{from_id}.md"));
+        let path = path_by_id
+            .get(&from_id)
+            .cloned()
+            .ok_or_else(|| Error::Provider(format!("promote: unknown node id {from_id}")))?;
         let text = fs::read_to_string(&path)
             .map_err(|e| Error::Io { path: path.clone(), source: e })?;
         let mut node = Node::parse(&path, &text)?;

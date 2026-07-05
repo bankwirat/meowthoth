@@ -10,14 +10,20 @@ fn default_confidence() -> f64 {
 fn default_status() -> String {
     "confirmed".to_string()
 }
+fn is_default_status(s: &String) -> bool {
+    s == "confirmed"
+}
+fn is_default_confidence(c: &f64) -> bool {
+    *c == 1.0
+}
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct EdgeSpec {
     pub rel: String,
     pub to: String,
-    #[serde(default = "default_status")]
+    #[serde(default = "default_status", skip_serializing_if = "is_default_status")]
     pub status: String,
-    #[serde(default = "default_confidence")]
+    #[serde(default = "default_confidence", skip_serializing_if = "is_default_confidence")]
     pub confidence: f64,
 }
 
