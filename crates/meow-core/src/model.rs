@@ -1,7 +1,7 @@
 use crate::error::{Error, Result};
 use gray_matter::engine::YAML;
 use gray_matter::Matter;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
 fn default_confidence() -> f64 {
@@ -11,7 +11,7 @@ fn default_status() -> String {
     "confirmed".to_string()
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct EdgeSpec {
     pub rel: String,
     pub to: String,
@@ -21,7 +21,7 @@ pub struct EdgeSpec {
     pub confidence: f64,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Frontmatter {
     pub id: String,
     #[serde(rename = "type")]
@@ -29,9 +29,9 @@ pub struct Frontmatter {
     pub track: String,
     pub title: String,
     pub status: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub edges: Vec<EdgeSpec>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub source_docs: Vec<String>,
 }
 

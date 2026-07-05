@@ -12,6 +12,7 @@ thiserror = "1"
 sha2 = "0.10"
 toml = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+serde_norway = "0.9"
 
 [dev-dependencies]
 tempfile = "3"
