@@ -6,6 +6,8 @@ pub mod build;
 pub mod query;
 pub mod check;
 pub mod report;
+pub mod provider;
+pub mod config;
 
 pub use error::{Error, Result};
 pub use project::Project;
