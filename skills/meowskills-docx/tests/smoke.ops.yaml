@@ -1,0 +1,27 @@
+# Smoke test for the new ops against the real template. Applied to output/, never input/.
+- op: set_cell
+  table: { header: ["ID", "Requirement"], near: "2.1.2 Functional Requirement" }
+  row: 1
+  col: 1
+  value: "SMOKE set_cell overwrite value"
+
+- op: insert_row_at
+  table: { header: ["ID", "Requirement"], near: "2.1.2 Functional Requirement" }
+  index: 1
+  cells: ["FR-SMOKE", "SMOKE inserted row at top"]
+
+- op: delete_row
+  table: { header: ["ID", "Requirement"], near: "2.1.2 Functional Requirement" }
+  row: 2
+
+- op: insert_heading
+  anchor: "2.1.6 Exception Handling"
+  text: "2.1.7 SMOKE New Heading"
+  level: 3
+
+- op: insert_table
+  anchor: "2.1.7 SMOKE New Heading"
+  header: ["ID", "Requirement"]
+  rows:
+    - ["FR-NEW-1", "SMOKE brand new table row one"]
+    - ["FR-NEW-2", "SMOKE brand new table row two"]

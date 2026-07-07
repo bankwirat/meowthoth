@@ -1,0 +1,10 @@
+{
+  "name": "backbone",
+  "description": "PTTEP SAP S/4HANA delivery skills: write technical-design docs, surgically edit styled .docx deliverables, and prepare docx→md diffs before commit",
+  "version": "0.1.0",
+  "author": { "name": "bankwirat", "email": "wirat.phn@gmail.com" },
+  "homepage": "https://github.com/bankwirat/backbone",
+  "repository": "https://github.com/bankwirat/backbone",
+  "license": "MIT",
+  "keywords": ["pttep", "sap", "technical-design", "wricef", "docx", "skills"]
+}

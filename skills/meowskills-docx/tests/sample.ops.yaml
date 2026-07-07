@@ -1,0 +1,7 @@
+- op: replace
+  target: "2.1 [CS] Product Catalog"
+  new: "2.0 [Chatbot] Customer Chat"
+  scope: heading
+- op: append_row
+  table: { header: ["ID", "Requirement"] }
+  cells: ["FR-02", "new requirement"]

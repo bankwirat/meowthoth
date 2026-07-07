@@ -1,0 +1,17 @@
+{
+  "name": "backbone-marketplace",
+  "owner": { "name": "bankwirat", "email": "wirat.phn@gmail.com" },
+  "metadata": {
+    "description": "PTTEP delivery skills and tooling",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "backbone",
+      "source": { "source": "url", "url": "https://github.com/bankwirat/backbone.git" },
+      "description": "PTTEP SAP S/4HANA delivery skills: write-td, docx surgeon, prepare docx→md diffs",
+      "version": "0.1.0",
+      "strict": true
+    }
+  ]
+}

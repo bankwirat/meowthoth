@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# SessionStart hook for the backbone plugin.
+# Injects the .backbone/ SSOT convention + skill list into session context.
+
+set -euo pipefail
+
+read -r -d '' CONTEXT <<'EOF' || true
+# backbone plugin
+
+Skills (invoke by name): backbone:write-td (author a PTTEP SAP S/4HANA Technical
+Design), backbone:meowskills-docx (format-preserving .docx surgery), backbone:prepare
+(convert deliverable .docx -> sibling .md before commit).
+
+Project SSOT — .backbone/: skills read inputs from .backbone/materials/ and write
+every generated file to .backbone/artifacts/<ID>/ (tracked in .backbone/index.json).
+If a required input is missing from .backbone/materials/, STOP and ask the user for
+it — never fabricate or guess. See structure.md for the full layout.
+EOF
+
+# Escape for JSON embedding (backslash, quote, newline, CR, tab).
+s="$CONTEXT"
+s="${s//\\/\\\\}"
+s="${s//\"/\\\"}"
+s="${s//$'\n'/\\n}"
+s="${s//$'\r'/\\r}"
+s="${s//$'\t'/\\t}"
+
+printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$s"

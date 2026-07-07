@@ -1,0 +1,11 @@
+- op: replace
+  target: "RAP behavior exposes no CRUD / draft verbs — only CheckPublicVariantAuth — so no DB updates occur."
+  new: "RAP behavior exposes no CRUD / draft verbs — the declared CheckPublicVariantAuth function has an empty implementation and is not used — so no DB updates occur."
+
+- op: replace
+  target: "projection ZSCMPUC044; only a CheckPublicVariantAuth function, no create/update/delete"
+  new: "projection ZSCMPUC044; the declared CheckPublicVariantAuth function has an empty implementation and is not used; no create/update/delete"
+
+- op: replace
+  target: "exposes only static function CheckPublicVariantAuth result [1] ZSCMPUR044_AUTH_RESULT."
+  new: "declares — but does not use (implementation class ZCL_SCMPU_PRREPORT is empty) — the static function CheckPublicVariantAuth result [1] ZSCMPUR044_AUTH_RESULT."
